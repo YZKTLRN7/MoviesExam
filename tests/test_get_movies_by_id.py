@@ -1,3 +1,7 @@
+import pytest
+
+
+@pytest.mark.positive
 def test_get_movie_by_id(api_manager, created_movie):
     movie_id = created_movie["id"]
 
@@ -13,6 +17,8 @@ def test_get_movie_by_id(api_manager, created_movie):
     assert response_data["published"] == created_movie["published"]
     assert response_data["genreId"] == created_movie["genreId"]
 
+
+@pytest.mark.negative
 def test_get_movie_by_id_negative(api_manager):
     response = api_manager.movies_api.get_movie_by_id(
         movie_id=999999999,
@@ -25,6 +31,8 @@ def test_get_movie_by_id_negative(api_manager):
     assert response_data["error"] == "Not Found"
     assert response_data["statusCode"] == 404
 
+
+@pytest.mark.negative
 def test_get_movie_by_id_invalid_id(api_manager):
     response = api_manager.movies_api.get_movie_by_id(
         movie_id="abc",

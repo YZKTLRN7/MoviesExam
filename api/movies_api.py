@@ -18,25 +18,33 @@ class MoviesApi(CustomRequester):
         )
         return response
 
-    def create_movie (self, **kwargs):
+    def create_movie(self, expected_status=201, **kwargs):
         response = self.send_request(
             method="POST",
             endpoint=MOVIES,
             data=kwargs,
-            expected_status=(201,)
+            expected_status=(expected_status,)
         )
         return response
 
-    def delete_movie(self, movie_id):
+    def delete_movie(self, movie_id, expected_status=200):
         return self.send_request(
             method="DELETE",
             endpoint=MOVIE_BY_ID.format(movie_id=movie_id),
-            expected_status=(200,)
+            expected_status=(expected_status,)
         )
 
-    def get_movie_by_id(self, movie_id, expected_status=200):
+    def get_movie_by_id(self, movie_id, expected_status=(200,)):
         return self.send_request(
             method="GET",
             endpoint=MOVIE_BY_ID.format(movie_id=movie_id),
+            expected_status=expected_status
+        )
+
+    def update_movie(self, movie_id, expected_status=200, **kwargs):
+        return self.send_request(
+            method="PATCH",
+            endpoint=MOVIE_BY_ID.format(movie_id=movie_id),
+            data=kwargs,
             expected_status=(expected_status,)
         )

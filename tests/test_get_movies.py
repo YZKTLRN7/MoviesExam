@@ -1,6 +1,8 @@
 import pytest
 from data.test_data import MIN_PAGE_SIZE, MAX_PAGE_SIZE
 
+
+@pytest.mark.positive
 def test_get_movies(api_manager):
     response = api_manager.movies_api.get_movies()
     response_data = response.json()
@@ -17,6 +19,9 @@ def test_get_movies(api_manager):
     assert response_data["count"] > 0
     assert response_data["pageCount"] > 0
 
+
+@pytest.mark.flaky
+@pytest.mark.positive
 def test_get_movies_by_location(api_manager, published_movie):
     """
     Было сложно, но я словил на этом API нестабильный тест:
@@ -49,6 +54,8 @@ def test_get_movies_by_location(api_manager, published_movie):
         for movie in movies
     )
 
+
+@pytest.mark.positive
 def test_get_movies_by_price(api_manager, published_movie):
     """
     Этот тест, на самом деле, тоже flaky по тем же самым причинам, однако шанс упасть у него значительно ниже.
@@ -81,6 +88,7 @@ def test_get_movies_by_price(api_manager, published_movie):
         movie["id"] == published_movie["id"]
         for movie in movies
     )
+
 
 @pytest.mark.parametrize( # вот этой штуке меня научил ИИ, честно признаюсь
     "page_size, expected_status",
