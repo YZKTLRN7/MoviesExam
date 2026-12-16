@@ -7,8 +7,6 @@ def test_get_movies(api_manager):
     response = api_manager.movies_api.get_movies()
     response_data = response.json()
 
-    assert response.status_code == 200
-
     assert isinstance(response_data["movies"], list)
     assert response_data["movies"]
     assert len(response_data["movies"]) <= response_data["pageSize"]
@@ -41,7 +39,6 @@ def test_get_movies_by_location(api_manager, published_movie):
     response_data = response.json()
     movies = response_data["movies"]
 
-    assert response.status_code == 200
     assert movies
 
     assert all(
@@ -76,7 +73,6 @@ def test_get_movies_by_price(api_manager, published_movie):
     response_data = response.json()
     movies = response_data["movies"]
 
-    assert response.status_code == 200
     assert movies
 
     assert all(
@@ -104,5 +100,3 @@ def test_get_movies_page_size_boundaries(api_manager, page_size, expected_status
         pageSize=page_size,
         expected_status=expected_status
     )
-
-    assert response.status_code == expected_status

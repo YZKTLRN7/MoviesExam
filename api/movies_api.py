@@ -34,7 +34,7 @@ class MoviesApi(CustomRequester):
             expected_status=(expected_status,)
         )
 
-    def get_movie_by_id(self, movie_id, expected_status=(200,)):
+    def get_movie_by_id(self, movie_id, expected_status=200):
         return self.send_request(
             method="GET",
             endpoint=MOVIE_BY_ID.format(movie_id=movie_id),

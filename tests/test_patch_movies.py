@@ -11,12 +11,9 @@ def test_update_movie(super_admin_api_manager, created_movie):
         price=new_price
     )
 
-    assert response.status_code == 200
-
     get_response = super_admin_api_manager.movies_api.get_movie_by_id(movie_id)
     updated_movie = get_response.json()
 
-    assert get_response.status_code == 200
     assert updated_movie["price"] == new_price
 
 
@@ -30,8 +27,6 @@ def test_update_movie_invalid_data(super_admin_api_manager, created_movie):
         price="invalid"
     )
 
-    assert response.status_code == 400
-
 
 @pytest.mark.negative
 def test_update_movie_not_found(super_admin_api_manager):
@@ -40,8 +35,6 @@ def test_update_movie_not_found(super_admin_api_manager):
         expected_status=404,
         price=500
     )
-
-    assert response.status_code == 404
 
 
 @pytest.mark.negative
@@ -57,5 +50,3 @@ def test_update_movie_unauthorized(api_manager, created_movie):
         expected_status=401,
         price=500
     )
-
-    assert response.status_code == 401

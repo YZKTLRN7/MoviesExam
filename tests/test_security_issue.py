@@ -11,8 +11,6 @@ def test_update_movie_unauthorized(api_manager, created_movie):
         price=500
     )
 
-    assert response.status_code == 200
-
     get_response = api_manager.movies_api.get_movie_by_id(movie_id)
     updated_movie = get_response.json()
 

@@ -36,7 +36,8 @@ def super_admin_session(session):
 
     return session
 
-@pytest.fixture #
+
+@pytest.fixture
 def api_manager(session):
     return ApiManager(session)
 
@@ -45,9 +46,11 @@ def api_manager(session):
 def super_admin_api_manager(super_admin_session):
     return ApiManager(super_admin_session)
 
+
 @pytest.fixture
 def movie_data():
     return get_movie_data()
+
 
 @pytest.fixture
 def created_movie(super_admin_api_manager, movie_data):
@@ -64,9 +67,11 @@ def created_movie(super_admin_api_manager, movie_data):
     if response.status_code == 200:
         super_admin_api_manager.movies_api.delete_movie(movie["id"])
 
+
 @pytest.fixture
 def published_movie_data():
     return get_movie_data(published=True)
+
 
 @pytest.fixture # обнаружилось, что для некоторых тестов мне нужен гарантированно опубликованный фильм
 def published_movie(super_admin_api_manager, published_movie_data):
