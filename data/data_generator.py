@@ -1,6 +1,8 @@
 from faker import Faker
 
 fake = Faker()
+faker_ru = Faker("ru_RU")
+faker_en = Faker("en_US")
 
 def get_movie_data(published=None):
     return {
@@ -11,3 +13,24 @@ def get_movie_data(published=None):
         "published": fake.boolean() if published is None else published,
         "genreId": 1
     }
+
+
+class DataGenerator:
+
+    @staticmethod
+    def generate_random_email():
+        return faker_en.email()
+
+    @staticmethod
+    def generate_random_full_name():
+        return faker_ru.name()
+
+    @staticmethod
+    def generate_random_password():
+        return faker_en.password(
+            length=12,
+            special_chars=False,
+            digits=True,
+            upper_case=True,
+            lower_case=True
+        )

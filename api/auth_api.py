@@ -18,3 +18,12 @@ class AuthApi(CustomRequester):
             },
             expected_status=(expected_status,)
         )
+
+    def authenticate(self, user_creds):
+        response = self.login(*user_creds).json()
+
+        if "accessToken" not in response:
+            raise KeyError("token is missing")
+
+        token = response["accessToken"]
+        self.update_session_headers({"Authorization": f"Bearer {token}"})
