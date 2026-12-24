@@ -35,3 +35,11 @@ def test_create_movie_duplicate_name(super_admin, created_movie, movie_data):
         expected_status=409,
         **movie_data
     )
+
+
+@pytest.mark.negative
+def test_create_movie_forbidden(common_user, movie_data):
+    common_user.api.movies_api.create_movie(
+        expected_status=403,
+        **movie_data
+    )

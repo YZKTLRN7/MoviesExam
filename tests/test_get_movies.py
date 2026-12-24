@@ -86,7 +86,7 @@ def test_get_movies_by_price(api_manager, published_movie):
     )
 
 
-@pytest.mark.parametrize( # вот этой штуке меня научил ИИ, честно признаюсь
+@pytest.mark.parametrize(
     "page_size, expected_status",
     [
         (MIN_PAGE_SIZE - 1, 400),
@@ -100,3 +100,37 @@ def test_get_movies_page_size_boundaries(api_manager, page_size, expected_status
         pageSize=page_size,
         expected_status=expected_status
     )
+
+
+@pytest.mark.parametrize(
+    "filter_params, field, expected_value",
+    [
+        ({"minPrice": 1, "maxPrice": 1000}, "price", (1, 1000)),
+        ({"locations": ["MSK"]}, "location", "MSK"),
+        ({"genreId": 1}, "genreId", 1)
+    ],
+    ids=[
+        "filter_by_price",
+        "filter_by_location",
+        "filter_by_genre"
+    ]
+)
+@pytest.mark.positive
+def test_get_movies_by_filters(api_manager, filter_params, field, expected_value):
+    response = api_manager.movies_api.get_movies(**filter_params)
+    response_data = response.json()
+    movies = response_data["movies"]
+
+    assert movies
+
+    if isinstance(expected_value, tuple):
+        min_price, max_price = expected_value
+        assert all(
+            min_price <= movie[field] <= max_price
+            for movie in movies
+        )
+    else:
+        assert all(
+            movie[field] == expected_value
+            for movie in movies
+        )
