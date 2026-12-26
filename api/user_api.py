@@ -8,8 +8,12 @@ class UserApi(CustomRequester):
     def __init__(self, session):
         super().__init__(session, self.USER_BASE_URL)
 
-    def get_user(self, user_locator):
-        return self.send_request("GET", f"/user/{user_locator}")
+    def get_user(self, user_locator, expected_status=200):
+        return self.send_request(
+            "GET",
+            f"/user/{user_locator}",
+            expected_status=expected_status
+        )
 
     def create_user(self, user_data, expected_status=201):
         return self.send_request(

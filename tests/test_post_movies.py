@@ -1,13 +1,15 @@
 import pytest
+from models.movie import Movie
 
 
 @pytest.mark.positive
 def test_create_movie(created_movie, movie_data):
-    assert isinstance(created_movie["id"], int)
-    assert created_movie["id"] > 0
+    movie = Movie(**created_movie)
+
+    assert movie.id > 0
 
     for key, value in movie_data.items():
-        assert created_movie[key] == value
+        assert getattr(movie, key) == value
 
 
 @pytest.mark.negative

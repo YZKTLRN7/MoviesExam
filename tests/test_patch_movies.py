@@ -1,4 +1,5 @@
 import pytest
+from models.movie import Movie
 
 
 @pytest.mark.positive
@@ -6,15 +7,15 @@ def test_update_movie(super_admin, created_movie):
     movie_id = created_movie["id"]
     new_price = created_movie["price"] + 100
 
-    response = super_admin.api.movies_api.update_movie(
+    super_admin.api.movies_api.update_movie(
         movie_id,
         price=new_price
     )
 
     get_response = super_admin.api.movies_api.get_movie_by_id(movie_id)
-    updated_movie = get_response.json()
+    updated_movie = Movie(**get_response.json())
 
-    assert updated_movie["price"] == new_price
+    assert updated_movie.price == new_price
 
 
 @pytest.mark.negative
@@ -38,10 +39,6 @@ def test_update_movie_not_found(super_admin):
 
 
 @pytest.mark.negative
-@pytest.mark.xfail(
-    reason="PATCH allows unauthenticated movie updates, see test_security_issue.py",
-    strict=True
-)
 def test_update_movie_unauthorized(api_manager, created_movie):
     movie_id = created_movie["id"]
 

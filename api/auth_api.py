@@ -1,7 +1,9 @@
 from custom_requester.custom_requester import CustomRequester
 from config.base_urls import AUTH_BASE_URL
+from models.user import RegisteredUser
 
 LOGIN = "/login"
+REGISTER = "/register"
 
 
 class AuthApi(CustomRequester):
@@ -18,6 +20,14 @@ class AuthApi(CustomRequester):
             },
             expected_status=(expected_status,)
         )
+
+    def register_user(self, user_data: RegisteredUser):
+        return self.send_request(
+            method="POST",
+            endpoint=REGISTER,
+            data=user_data
+        )
+
 
     def authenticate(self, user_creds):
         response = self.login(*user_creds).json()

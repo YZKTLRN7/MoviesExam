@@ -1,4 +1,5 @@
 import pytest
+from models.movie import Movie
 
 
 @pytest.mark.positive
@@ -6,15 +7,15 @@ def test_get_movie_by_id(api_manager, created_movie):
     movie_id = created_movie["id"]
 
     response = api_manager.movies_api.get_movie_by_id(movie_id)
-    response_data = response.json()
+    movie = Movie(**response.json())
 
-    assert response_data["id"] == movie_id
-    assert response_data["name"] == created_movie["name"]
-    assert response_data["price"] == created_movie["price"]
-    assert response_data["description"] == created_movie["description"]
-    assert response_data["location"] == created_movie["location"]
-    assert response_data["published"] == created_movie["published"]
-    assert response_data["genreId"] == created_movie["genreId"]
+    assert movie.id == movie_id
+    assert movie.name == created_movie["name"]
+    assert movie.price == created_movie["price"]
+    assert movie.description == created_movie["description"]
+    assert movie.location == created_movie["location"]
+    assert movie.published == created_movie["published"]
+    assert movie.genreId == created_movie["genreId"]
 
 
 @pytest.mark.negative

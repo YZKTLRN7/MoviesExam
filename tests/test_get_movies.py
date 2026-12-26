@@ -1,21 +1,21 @@
 import pytest
 from data.test_data import MIN_PAGE_SIZE, MAX_PAGE_SIZE
+from models.movie import MoviesResponse
 
 
 @pytest.mark.positive
 def test_get_movies(api_manager):
     response = api_manager.movies_api.get_movies()
-    response_data = response.json()
+    movies_response = MoviesResponse(**response.json())
 
-    assert isinstance(response_data["movies"], list)
-    assert response_data["movies"]
-    assert len(response_data["movies"]) <= response_data["pageSize"]
+    assert movies_response.movies
+    assert len(movies_response.movies) <= movies_response.pageSize
 
-    assert response_data["page"] == 1
-    assert response_data["pageSize"] == 10
+    assert movies_response.page == 1
+    assert movies_response.pageSize == 10
 
-    assert response_data["count"] > 0
-    assert response_data["pageCount"] > 0
+    assert movies_response.count > 0
+    assert movies_response.pageCount > 0
 
 
 @pytest.mark.flaky
@@ -36,18 +36,18 @@ def test_get_movies_by_location(api_manager, published_movie):
         pageSize=20,
         createdAt="desc"
     )
-    response_data = response.json()
-    movies = response_data["movies"]
+    movies_response = MoviesResponse(**response.json())
+    movies = movies_response.movies
 
     assert movies
 
     assert all(
-        movie["location"] == location
+        movie.location == location
         for movie in movies
     )
 
     assert any(
-        movie["id"] == published_movie["id"]
+        movie.id == published_movie["id"]
         for movie in movies
     )
 
@@ -70,18 +70,19 @@ def test_get_movies_by_price(api_manager, published_movie):
         published=True,
         pageSize=20
     )
-    response_data = response.json()
-    movies = response_data["movies"]
+
+    movies_response = MoviesResponse(**response.json())
+    movies = movies_response.movies
 
     assert movies
 
     assert all(
-        price - 1 <= movie["price"] <= price + 1
+        price - 1 <= movie.price <= price + 1
         for movie in movies
     )
 
     assert any(
-        movie["id"] == published_movie["id"]
+        movie.id == published_movie["id"]
         for movie in movies
     )
 
@@ -101,6 +102,9 @@ def test_get_movies_page_size_boundaries(api_manager, page_size, expected_status
         expected_status=expected_status
     )
 
+    if expected_status == 200:
+        movies_response = MoviesResponse(**response.json())
+
 
 @pytest.mark.parametrize(
     "filter_params, field, expected_value",
@@ -118,19 +122,20 @@ def test_get_movies_page_size_boundaries(api_manager, page_size, expected_status
 @pytest.mark.positive
 def test_get_movies_by_filters(api_manager, filter_params, field, expected_value):
     response = api_manager.movies_api.get_movies(**filter_params)
-    response_data = response.json()
-    movies = response_data["movies"]
+
+    movies_response = MoviesResponse(**response.json())
+    movies = movies_response.movies
 
     assert movies
 
     if isinstance(expected_value, tuple):
         min_price, max_price = expected_value
         assert all(
-            min_price <= movie[field] <= max_price
+            min_price <= getattr(movie, field) <= max_price
             for movie in movies
         )
     else:
         assert all(
-            movie[field] == expected_value
+            getattr(movie, field) == expected_value
             for movie in movies
         )
