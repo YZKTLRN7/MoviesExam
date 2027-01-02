@@ -7,6 +7,10 @@ from resources.user_creds import SuperAdminCreds
 from data.data_generator import DataGenerator
 from constants.roles import Roles
 from models.user import RegisteredUser
+from sqlalchemy.orm import Session
+from db_requester.db_client import get_db_session
+from typing import Generator
+from db_requester.db_helpers import DBHelper
 
 from api.auth_api import AuthApi
 from config.super_admin_credentials import ADMIN_EMAIL, ADMIN_PASSWORD
@@ -168,3 +172,23 @@ def admin(user_session, super_admin, creation_user_data):
     super_admin.api.user_api.create_user(creation_user_data)
     admin.api.auth_api.authenticate(admin.creds)
     return admin
+
+
+@pytest.fixture(scope="module")
+def db_session() -> Generator[Session, None, None]:
+    db_session = get_db_session()
+    yield db_session
+    db_session.close()
+
+
+@pytest.fixture(scope="function")
+def db_helper(db_session) -> DBHelper:
+    db_helper = DBHelper(db_session)
+    return db_helper
+
+@pytest.fixture(scope="function")
+def created_test_user(db_helper):
+    user = db_helper.create_test_user(DataGenerator.generate_user_data())
+    yield user
+    if db_helper.get_user_by_id(user.id):
+        db_helper.delete_user(user)

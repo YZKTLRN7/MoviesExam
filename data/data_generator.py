@@ -1,5 +1,7 @@
 from faker import Faker
 
+import datetime
+
 fake = Faker()
 faker_ru = Faker("ru_RU")
 faker_en = Faker("en_US")
@@ -34,3 +36,24 @@ class DataGenerator:
             upper_case=True,
             lower_case=True
         )
+
+    @staticmethod
+    def generate_user_data() -> dict:
+        """Генерирует данные для тестового пользователя"""
+        from uuid import uuid4
+
+        return {
+            'id': f'{uuid4()}',  # генерируем UUID как строку
+            'email': DataGenerator.generate_random_email(),
+            'full_name': DataGenerator.generate_random_full_name(),
+            'password': DataGenerator.generate_random_password(),
+            'created_at': datetime.datetime.now(),
+            'updated_at': datetime.datetime.now(),
+            'verified': False,
+            'banned': False,
+            'roles': '{USER}'
+        }
+
+    @staticmethod
+    def generate_random_int(max_value: int) -> int:
+        return fake.random_int(min=1, max=max_value)
